@@ -1,0 +1,23 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light">
+<title>Sign In - Dashmon</title><style>
+:root{--bg:#09111f;--card:#101c2d;--line:#20324a;--tx:#edf5ff;--mut:#93a4ba;--b:#4f8cff;--r:#ff6b7a}
+:root[data-theme=light]{--bg:#f4f7fb;--card:#fff;--line:#dde6f0;--tx:#17243a;--mut:#667890;--b:#356de2;--r:#cf4052}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at top,var(--card),var(--bg) 55%);color:var(--tx);font:14px/1.45 Inter,Segoe UI,Roboto,sans-serif;padding:16px}
+form{width:min(380px,100%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.18)}
+.brand{font-weight:800;font-size:24px;letter-spacing:-.4px}.brand b{color:var(--b)}.tagline{display:block;font-size:9px;letter-spacing:4px;color:var(--mut);font-weight:700;margin:3px 0 24px}
+label{display:block;margin:14px 0 5px;color:var(--mut);font-size:12px;font-weight:600}input{width:100%;padding:11px 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px}
+button{width:100%;margin-top:18px;padding:12px;font:inherit;font-weight:700;background:var(--b);color:#fff;border:0;border-radius:8px;cursor:pointer}button:disabled{opacity:.6}
+#e{color:var(--r);min-height:20px;margin-top:10px}</style></head><body>
+<form id="f"><div class="brand">DASH<b>MON</b></div><small class="tagline">NETWORK MONITOR</small>
+<label for="u">Username</label><input id="u" autocomplete="username" autofocus required>
+<label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>
+<div id="e" role="alert"></div><button id="b">Sign in</button></form>
+<script>
+let m='auto';try{m=localStorage.getItem('theme')||'auto'}catch(e){}
+if(m==='light'||(m==='auto'&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.dataset.theme='light';
+fetch('/api/me').then(r=>{if(r.ok)location.replace('/')});
+document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const b=document.getElementById('b'),e=document.getElementById('e');b.disabled=true;e.textContent='';
+ try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u.value,password:p.value})});
+  const d=await r.json().catch(()=>({}));if(r.ok)location.replace('/');else{e.textContent=d.error||'Sign-in failed';b.disabled=false}}
+ catch(x){e.textContent='Unable to reach the server';b.disabled=false}};
+</script></body></html>
