@@ -4,6 +4,8 @@ Monitor MikroTik routers (API login) and OLTs (SNMP). Dashmon provides a device 
 
 Device details show active interfaces only, with traffic sampled every 2 seconds. MikroTik device logs are read from RouterOS `/log/print`.
 
+Dashmon also accepts MikroTik NetFlow v9 exports over UDP and provides traffic breakdowns by source, source port, protocol, and destination. Source ASNs are shown when included in the exported records. Country/ISP enrichment is not included; without a local GeoIP/ASN database, source addresses are shown instead.
+
 ## Install from scratch (Ubuntu Server 22.04 / 24.04)
 
 The following steps install Dashmon directly from GitHub as a `systemd` service. Use a fresh server or an account with `sudo` access.
@@ -49,6 +51,12 @@ Do not expose the dashboard directly to the public internet. For remote access, 
   ```
 - **OLT**: enable SNMP v2c with a read-only community and allow this server's IP address (SNMP port 161/UDP).
 
+**NetFlow v9 (optional)** — Dashmon listens on `0.0.0.0:2055/UDP` by default. On MikroTik, set the Traffic-Flow target to the Dashmon server's reachable LAN IP and UDP port 2055, and select version 9. `0.0.0.0` is the collector's local bind address; it is not the remote target address to configure on the router. Allow UDP 2055 only from the router/exporter on the server firewall. For example:
+```bash
+sudo ufw allow from ROUTER-IP to any port 2055 proto udp
+```
+The listener address and port can be changed with `NETFLOW_HOST` and `NETFLOW_PORT` in `/opt/dashmon/.env`; restart the service after changing them. NetFlow records use the same SQLite database and `RETENTION_DAYS` setting as the other graph history. The Traffic Flow page reports packet, flow, and decoding status to help verify that exports are arriving.
+
 **7. Add devices** — in the dashboard, select **Add device**: MikroTik (IP address, API port 8728, username, password) or OLT (IP address, community, SNMP version). You may optionally provide the OLT's CPU, RAM, and temperature OIDs.
 
 **Ping monitoring** — select **Add ping monitor** to add an ICMP target manually, such as Google DNS `8.8.8.8` or Cloudflare `1.1.1.1`. Status and latency are updated at the polling interval (`POLL_SEC`); targets can be removed from the dashboard. The server must have permission to send ICMP packets. Dynamic, PPPoE, and VPN RouterOS interfaces are not shown.
@@ -85,11 +93,25 @@ The admin **Alerts** menu sends Telegram notifications when devices or interface
 | `POLL_SEC` | 15 | Device polling interval (seconds) |
 | `RETENTION_DAYS` | 14 | Number of days to retain graph history |
 | `IF_SEC` | 2 | Interface traffic sampling interval (seconds) |
+| `NETFLOW_HOST` | `0.0.0.0` | Local address for the NetFlow v9 UDP listener |
+| `NETFLOW_PORT` | 2055 | NetFlow v9 UDP listener port |
 
 For older installations using `PORT=3000`, change it to `PORT=8888` and restart the service.
 
-## Update, backup, and password recovery
-- **Update**: from the project directory, run `git pull --ff-only` and then `sudo ./install-service.sh`. The installer preserves `/opt/dashmon/data` and `/opt/dashmon/.env`.
+## Update an existing installation
+
+For an installation managed by `install-service.sh`, SSH into the server and update from the Git checkout used for installation (replace the path if yours differs):
+```bash
+cd ~/dashmon
+git pull --ff-only
+sudo ./install-service.sh
+sudo systemctl status dashmon --no-pager
+```
+The installer copies the updated application into `/opt/dashmon`, installs any changed dependencies, and restarts the service. It preserves `/opt/dashmon/.env` and `/opt/dashmon/data` (including the database and device settings). Do not delete these paths when updating. To check startup or NetFlow listener errors, run `sudo journalctl -u dashmon -n 50 --no-pager`.
+
+For NetFlow v9, also allow inbound UDP 2055 from the router to the server and set the MikroTik target's destination to the server's reachable LAN/VPN IP. The collector's `0.0.0.0` bind address is not the MikroTik target address.
+
+## Backup and password recovery
 - **Backup**: copy `/opt/dashmon/data` (contains `monitor.db`, `devices.json`, and `settings.json`).
 - **Forgot your password**: `cd /opt/dashmon && sudo -u dashmon node reset-password.js USERNAME NEW_PASSWORD`
 

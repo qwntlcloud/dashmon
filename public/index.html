@@ -15,7 +15,9 @@ header{position:sticky;top:0;z-index:8;display:flex;flex-wrap:wrap;gap:16px;alig
 button,.btn{background:var(--btn);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer;transition:.18s ease}
 button:hover,.btn:hover{border-color:var(--b);transform:translateY(-1px)}
 body.user .adm{display:none}
-.ck{display:flex;gap:8px;align-items:center;color:var(--tx);margin:6px 0}input[type=checkbox]{width:auto;min-height:0}#udlg{width:min(640px,94vw)}#aldlg{width:min(560px,94vw);max-height:90vh;overflow:auto}#pdlg{width:min(560px,94vw);max-height:90vh;overflow:auto}.ping-manage-list{max-height:220px;overflow:auto;margin:8px 0 16px}.ping-manage-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.ping-manage-info{min-width:0}.ping-manage-name{font-weight:600;overflow-wrap:anywhere}.ping-manage-row .d{flex:none;padding:5px 9px;min-height:34px}
+.ck{display:flex;gap:8px;align-items:center;color:var(--tx);margin:6px 0}input[type=checkbox]{width:auto;min-height:0}#udlg{width:min(640px,94vw)}#aldlg{width:min(560px,94vw);max-height:90vh;overflow:auto}#pdlg{width:min(560px,94vw);max-height:90vh;overflow:auto}#invdlg{width:min(760px,94vw);max-height:90vh;overflow:auto}.ping-manage-list{max-height:220px;overflow:auto;margin:8px 0 16px}.ping-manage-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.ping-manage-info{min-width:0}.ping-manage-name{font-weight:600;overflow-wrap:anywhere}.ping-manage-row .d{flex:none;padding:5px 9px;min-height:34px}
+.inventory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}.inventory-section{min-width:0}.inventory-section h4{margin:0 0 6px;font-size:13px;color:var(--mut)}.inventory-list{max-height:45vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:0 10px}.inventory-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line);min-width:0}.inventory-row:last-child{border-bottom:0}.inventory-row a{min-width:0;flex:1}.inventory-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inventory-meta{color:var(--mut);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inventory-state{flex:none;font-size:10px;font-weight:700}
+.ping-slide{max-width:980px;margin:32px auto}.ping-slide-card{padding:clamp(20px,4vw,42px);box-shadow:var(--shadow)}.ping-slide-card h1{margin:0;font-size:clamp(24px,4vw,38px)}.ping-slide-latency{margin:30px 0 18px;font-size:clamp(38px,8vw,76px);font-weight:750;line-height:1}.ping-slide-latency small{font-size:.28em;color:var(--mut);font-weight:600}.ping-slide-chart svg.chart{height:clamp(100px,20vh,170px);margin:18px 0 4px}.ping-slide-history{display:flex;gap:3px;height:10px;margin-top:24px}.ping-slide-history i{flex:1;min-width:2px;border-radius:3px;background:var(--line)}.ping-slide-history i.online{background:var(--g)}.ping-slide-history i.offline{background:var(--r)}
 button.d{border-color:var(--r);color:var(--r);background:transparent}
 main{padding:24px 22px 40px;max-width:1400px;margin:auto}
 .page-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px}.page-head h1{font-size:24px;line-height:1.1;margin:0 0 5px;letter-spacing:-.4px}.page-head p{margin:0;color:var(--mut)}
@@ -37,6 +39,7 @@ a.card:hover{border-color:var(--b);box-shadow:0 14px 34px rgba(79,140,255,.10)}
 .metric-main{height:91px;display:grid;place-items:center}.temp-reading,.stat-reading{display:flex;align-items:baseline;justify-content:center;gap:5px;width:100%;text-align:center}.temp-reading b{font-size:26px;line-height:1.1;color:var(--y)}.temp-reading span,.stat-reading span{font-size:11px;color:var(--mut);font-weight:600}.stat-reading{display:grid;gap:2px;align-items:center}.stat-reading b{font-size:23px;line-height:1.15}.stat-reading.uptime-reading b{font-size:17px}.resource-card .chart{height:34px;margin-top:3px}.metric-note{height:34px;display:grid;place-items:center;color:var(--mut);font-size:11px}
 .traffic-heading{margin-top:4px}.traffic-heading h2{margin:18px 0 10px}.traffic-controls{display:flex;align-items:center;gap:6px}.traffic-controls button{min-width:36px;padding:4px 9px}.interface-viewport{overflow-x:auto;scrollbar-width:none;scroll-behavior:auto;scroll-snap-type:x mandatory}.interface-viewport::-webkit-scrollbar{display:none}.interface-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 42px)/4);gap:14px}.traffic-card{min-width:0;scroll-snap-align:start}.traffic-chart svg.chart{height:64px;margin-top:6px}.interface-spark{width:150px;max-width:22vw}.interface-spark svg.chart{height:28px;margin:0}
 .history-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:stretch;margin:16px 0 20px}.history-layout>div{min-width:0}.history-card{height:330px;display:flex;flex-direction:column;min-width:0}.history-title{font-weight:600;color:var(--tx)}.history-panel-heading{margin-bottom:10px}.history-legend{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0 0;color:var(--mut);font-size:11px}.history-legend span{display:inline-flex;align-items:center;gap:6px}.history-legend i{width:8px;height:8px;border-radius:50%;background:var(--g)}.history-legend .ram-key{background:var(--b)}.history-legend .lat-key{background:var(--y)}.history-plot{display:block;width:100%;height:auto;flex:1;min-height:180px;margin:4px 0 0}.history-log{height:330px;max-height:330px;overflow:auto;min-width:0}.history-log table{table-layout:fixed}.history-log td{overflow-wrap:anywhere;word-break:break-word}.mikrotik-log th:nth-child(1){width:120px}.mikrotik-log th:nth-child(2){width:160px}
+.flow-page{display:grid;gap:14px}.flow-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}.flow-head h1{margin:0;font-size:24px}.flow-status{font-size:12px;color:var(--mut)}.flow-status:before{content:'';display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--y)}.flow-status.live:before{background:var(--g)}.flow-status.error:before{background:var(--r)}.flow-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.flow-tools select{width:auto;min-width:110px}.flow-filters{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr)) auto;gap:9px;align-items:end}.flow-filters label{margin:0}.flow-filters button{min-height:37px}.flow-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.flow-stat{min-width:0;padding:14px;border:1px solid var(--line);border-radius:11px;background:var(--card);box-shadow:var(--shadow)}.flow-stat span{display:block;color:var(--mut);font-size:11px;font-weight:600}.flow-stat b{display:block;margin-top:5px;font-size:21px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.flow-chart{height:260px;width:100%;display:block;margin:8px 0 0}.flow-breakdowns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.flow-break-card{min-width:0;min-height:218px}.flow-break-title{margin:0;font-size:14px;color:var(--tx)}.flow-donut-wrap{display:flex;align-items:center;gap:18px;margin-top:12px}.flow-donut{position:relative;width:124px;height:124px;flex:none;border-radius:50%}.flow-donut:after{content:'';position:absolute;inset:23%;border-radius:50%;background:var(--card)}.flow-donut-center{position:absolute;z-index:1;inset:0;display:grid;place-content:center;text-align:center;font-size:10px;color:var(--mut)}.flow-donut-center b{color:var(--tx);font-size:14px}.flow-legend{display:grid;gap:7px;min-width:0;flex:1}.flow-legend-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;font-size:11px}.flow-legend-label{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.flow-legend-label i{width:8px;height:8px;flex:none;border-radius:2px}.flow-legend-row b{flex:none;font-variant-numeric:tabular-nums}.flow-empty{display:grid;place-items:center;min-height:145px;color:var(--mut);text-align:center;font-size:12px}.flow-table{overflow:auto}.flow-table table{min-width:800px;font-variant-numeric:tabular-nums}.flow-table td,.flow-table th{white-space:nowrap}.flow-table td:first-child{font-weight:600}.flow-note{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--btn);color:var(--mut);font-size:12px}
 h2{font-size:14px;margin:22px 0 10px;color:var(--mut);font-weight:600}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500;font-size:12px}
 .ok{color:var(--g)}.off{color:var(--r)}
@@ -52,6 +55,7 @@ body.kiosk main{padding-top:10px;padding-bottom:16px}body.kiosk .device-head{gap
 body.kiosk .stats{grid-template-columns:repeat(5,minmax(0,1fr))}
 body.kiosk .traffic-heading{margin-top:0}body.kiosk .traffic-heading h2{margin:8px 0 6px}body.kiosk .traffic-card{padding:9px}body.kiosk .traffic-chart svg.chart{height:38px;margin-top:4px}
 body.kiosk .history-layout{margin:10px 0 12px;gap:10px}body.kiosk .history-card{height:220px}body.kiosk .history-log{height:220px;max-height:220px}body.kiosk .history-plot{min-height:120px}body.kiosk .interface-status-section{display:none}
+body.kiosk .ping-slide{margin:clamp(10px,4vh,36px) auto}body.kiosk .ping-slide-card{padding:clamp(18px,4vh,36px)}body.kiosk .ping-slide-latency{margin:clamp(18px,4vh,34px) 0}
 .hid{display:none}
 @media(max-width:900px){.history-layout{grid-template-columns:1fr}.interface-track{grid-auto-columns:calc((100% - 28px)/3)}}
 @media(max-width:700px){
@@ -59,17 +63,23 @@ header{padding:10px 14px;gap:10px}.sp{display:none}.brand{order:1;flex:1;font-si
 .act{order:5;flex:1 1 100%}.act button{flex:1}.sys{order:3;flex:1}.clock{order:4}.clock b{font-size:16px}
 main{padding:14px}.grid{grid-template-columns:1fr}.monitor-grid,.device-grid{grid-template-columns:1fr}.home-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr);gap:10px}.page-head h1{font-size:21px}.device-head{gap:12px;padding:13px}.device-art{width:54px;height:54px;border-radius:13px}.device-art svg{width:36px;height:36px}.device-title{font-size:20px}.device-head>.d{align-self:flex-start;margin-left:auto}.sum{grid-template-columns:repeat(3,1fr);gap:8px}.sum div{padding:10px 12px}
 .sum div{flex:1;min-width:0;padding:10px 12px}.big{font-size:21px}.row{flex-wrap:wrap}.traffic-heading{align-items:center}.traffic-heading h2{margin:14px 0 8px}.interface-track{grid-auto-columns:calc((100% - 12px)/2)}.traffic-controls button{min-height:36px}.interface-spark{width:100px;max-width:24vw}
-h2{margin:18px 0 8px}.card{padding:12px;overflow-x:auto}th,td{white-space:nowrap}
+h2{margin:18px 0 8px}.card{padding:12px;overflow-x:auto}th,td{white-space:nowrap}.inventory-grid{grid-template-columns:1fr;gap:12px}.inventory-list{max-height:28vh}.ping-slide{margin:10px auto}.ping-slide-card{padding:20px}
 button,.btn{min-height:40px}input,select{font-size:16px;min-height:40px}dialog{max-height:90vh;overflow:auto}}
 @media(max-width:380px){.stats{grid-template-columns:1fr}.clock{display:none}}.err{color:var(--r);margin-top:8px}
+@media(max-width:700px){.flow-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.flow-breakdowns{grid-template-columns:1fr}.flow-filters{grid-template-columns:1fr 1fr}.flow-chart{height:220px}.flow-donut{width:106px;height:106px}}
+@media(max-width:380px){.flow-filters{grid-template-columns:1fr}.flow-head h1{font-size:21px}}
 </style></head><body>
 <header><a href="#/" class="brand">DASH<b>MON</b><small>NETWORK MONITOR</small></a><div class="sp"></div>
 <div class="sys" id="sys"><i></i><div><b>Loading…</b><span></span></div></div>
 <div class="clock"><b id="clk"></b><span id="dt"></span></div>
 <div class="header-menu"><button id="menuTrigger" class="menu-trigger" onclick="toggleMenu()">☰ Menu</button><div id="menuPanel" class="menu-panel">
-<button id="thm" onclick="cycle();closeMenu()" title="Change theme"></button><button class="adm" onclick="openCfg();closeMenu()">Display settings</button><button onclick="location.hash='#/slide';closeMenu()">▶ Slideshow</button><button class="adm" onclick="openAdd();closeMenu()">Add device</button><button class="adm" onclick="openPing();closeMenu()">Manage ping monitors</button><button class="adm" onclick="openUsers();closeMenu()">Users</button><button class="adm" onclick="openAlert();closeMenu()">Alerts</button><div class="menu-user"><span>Signed in as</span><b id="acc" onclick="openAcc();closeMenu()">Account</b></div>
+<button id="thm" onclick="cycle();closeMenu()" title="Change theme"></button><button onclick="location.hash='#/flows';closeMenu()">Traffic Flow analytics</button><button class="adm" onclick="openCfg();closeMenu()">Display settings</button><button onclick="location.hash='#/slide';closeMenu()">▶ Slideshow</button><button onclick="openInventory();closeMenu()">Devices &amp; ping targets</button><button class="adm" onclick="openAdd();closeMenu()">Add device</button><button class="adm" onclick="openPing();closeMenu()">Manage ping monitors</button><button class="adm" onclick="openUsers();closeMenu()">Users</button><button class="adm" onclick="openAlert();closeMenu()">Alerts</button><div class="menu-user"><span>Signed in as</span><b id="acc" onclick="openAcc();closeMenu()">Account</b></div>
 </div></div></header>
 <main id="app"></main>
+<dialog id="invdlg"><div class="row"><h3 style="margin:0">Devices &amp; Ping Targets</h3><button onclick="invdlg.close()">Close</button></div>
+<div class="inventory-grid"><section class="inventory-section"><h4>Devices</h4><div id="deviceInventory" class="inventory-list"></div></section>
+<section class="inventory-section"><h4>Ping targets</h4><div id="pingInventory" class="inventory-list"></div></section></div>
+<div class="row" style="margin-top:14px"><span class="mut">Open a device for details. Manage ping targets to add or remove monitored IPs.</span><button class="adm" onclick="invdlg.close();openPing()">Manage ping targets</button></div></dialog>
 <dialog id="dlg"><form method="dialog" id="f" onsubmit="return false">
 <h3 style="margin:0">Add Device</h3>
 <label>Type</label><select name="type" onchange="tog()"><option value="mikrotik">MikroTik (API login)</option><option value="olt">OLT (SNMP)</option></select>
@@ -114,7 +124,7 @@ button,.btn{min-height:40px}input,select{font-size:16px;min-height:40px}dialog{m
 <dialog id="adlg"><h3 id="at" style="margin:0"></h3><label>Current password</label><input id="apw" type="password" autocomplete="current-password"><label>New password (at least 6 characters)</label><input id="anw" type="password" autocomplete="new-password"><div class="err" id="aer"></div>
 <div class="row" style="margin-top:14px"><button onclick="adlg.close()">Close</button><span><button onclick="chPw()">Change password</button> <button class="d" onclick="logout()">Sign out</button></span></div></dialog>
 <div id="prog"></div><div class="kc"><span id="sli" class="mut"></span><button onclick="slide(-1)" title="Previous">◀</button><button id="pz" onclick="pause()" title="Pause">⏸</button><button onclick="slide(1)" title="Next">▶</button><button onclick="fs()" title="Fullscreen">⛶</button><button onclick="location.hash='#/'" title="Exit slideshow">✕</button></div>
-<dialog id="cdlg"><h3 style="margin:0 0 4px">Display settings</h3><div class="mut">This order is used on the dashboard and in the slideshow. Select which devices to include in the slideshow.</div>
+<dialog id="cdlg"><h3 style="margin:0 0 4px">Display settings</h3><div class="mut">Choose which devices and ping targets appear in the slideshow. The home dashboard and device pages are not affected.</div>
 <div id="cl"></div><label>Advance slide every (seconds)</label><input id="civ" type="number" min="5" max="300">
 <div class="row" style="margin-top:14px"><button onclick="cdlg.close()">Cancel</button><button onclick="saveCfg()">Save</button></div></dialog>
 <script>
@@ -168,6 +178,10 @@ async function home(){const [{devices:l},{targets}]=await Promise.all([api('/dev
  ${targets.length?`<div class="monitor-grid">${pingCards}</div>`:(ME.role==='admin'?'<div class="card empty-state"><div><b>No ping targets yet</b><span>Add an address such as 8.8.8.8 or 1.1.1.1.</span></div></div>':'<div class="card empty-state"><div><b>No ping targets yet</b><span>No targets have been configured for your account.</span></div></div>')}</section>
  <section class="dashboard-section"><div class="section-heading"><div><h2>Devices</h2><p>Live resource, latency, and traffic summary</p></div></div>
  ${l.length?`<div class="device-grid">${deviceCards}</div>`:(ME.role==='admin'?'<div class="card empty-state"><div><b>No devices yet</b><span>Select <strong>Add device</strong> to add a MikroTik router or OLT.</span></div></div>':'<div class="card empty-state"><div><b>No devices yet</b><span>No devices have been assigned to your account.</span></div></div>')}</section>`}
+async function openInventory(){const [{devices},{targets}]=await Promise.all([api('/devices'),api('/pings')]);
+ $('#deviceInventory').innerHTML=devices.length?devices.map(d=>`<div class="inventory-row"><span class="dot ${d.status}"></span><a href="#/d/${d.id}" onclick="invdlg.close()"><div class="inventory-name">${E(d.name)}</div><div class="inventory-meta">${E(d.host)} · ${d.type==='olt'?'OLT':'MikroTik'}</div></a><span class="inventory-state ${d.status==='offline'?'off':d.status==='online'?'ok':''}">${d.status==='online'?'UP':d.status==='offline'?'DOWN':'PENDING'}</span></div>`).join(''):'<div class="mut" style="padding:10px 0">No devices configured.</div>';
+ $('#pingInventory').innerHTML=targets.length?targets.map(t=>`<div class="inventory-row"><span class="dot ${t.status}"></span><div style="min-width:0;flex:1"><div class="inventory-name">${E(t.name)}</div><div class="inventory-meta">${E(t.host)}</div></div><span class="inventory-state ${t.status==='offline'?'off':t.status==='online'?'ok':''}">${t.status==='online'?'UP':t.status==='offline'?'DOWN':'PENDING'}</span></div>`).join(''):'<div class="mut" style="padding:10px 0">No ping targets configured.</div>';
+ invdlg.showModal()}
 async function detail(id){if(trafficDevice!==id){trafficDevice=id;ifScroll=0;trafficOrder=[]}const d=await api('/devices/'+id+'?range='+R);if(!d.id){location.hash='#/';return}sys((await api('/devices')).devices);
  const h=d.history,ifaces=d.ifaces,byName=new Map(ifaces.map(i=>[i.name,i]));
  if(!trafficOrder.length)trafficOrder=[...ifaces].sort((a,b)=>b.rx+b.tx-a.rx-a.tx).map(i=>i.name);
@@ -228,6 +242,17 @@ async function detail(id){if(trafficDevice!==id){trafficDevice=id;ifScroll=0;tra
  ${ifaces.map(i=>{const q=d.ifh[i.name]||[];return `<tr><td>${E(i.name)}</td><td class="${i.up?'ok':'off'}">${i.up?'UP':'DOWN'}</td><td><div class="interface-spark">${chart([{v:q.map(x=>x.rx),c:'var(--g)'},{v:q.map(x=>x.tx),c:'var(--b)'}],null,28)}</div></td></tr>`}).join('')||'<tr><td colspan=3 class="mut">No interfaces available</td></tr>'}</table></div></section>`;
  const viewport=$('#ifViewport');if(viewport){viewport.scrollLeft=ifScroll;updateTrafficScroll()}
 }
+async function pingDetail(id){const {targets}=await api('/pings'),t=targets.find(x=>x.id===id);
+ if(!t){$('#app').innerHTML='<div class="card empty-state"><div><b>Ping target unavailable</b><span>This target may have been removed.</span></div></div>';return}
+ const checks=Array.isArray(t.history)?t.history.slice(-48):[],success=checks.filter(x=>x.status==='online').length;
+ const bars=Array.from({length:48},(_,i)=>{const x=checks[i-(48-checks.length)];return `<i class="${x?x.status:'empty'}" title="${x?`${new Date(x.t).toLocaleString('en-GB')} · ${x.status==='online'?ms(x.latency):'Offline'}`:'No check recorded'}"></i>`}).join('');
+ const values=checks.map(x=>x.latency).filter(Number.isFinite),latency=t.status==='online'?ms(t.latency):t.status==='offline'?'OFFLINE':'Waiting for first check';
+ $('#app').innerHTML=`<section class="ping-slide"><div class="card ping-slide-card"><div class="row"><div><div class="device-kicker">Ping monitoring</div><h1>${E(t.name)}</h1><div class="mut">${E(t.host)}</div></div><span class="device-status ${t.status}"><i></i>${t.status==='online'?'ONLINE':t.status==='offline'?'OFFLINE':'PENDING'}</span></div>
+ <div class="ping-slide-latency ${t.status==='offline'?'off':''}">${latency}${t.status==='online'?'<small> average response</small>':''}</div>
+ <div class="row"><span class="history-title">Latency history</span><span class="mut">${checks.length?`${Math.round(success/checks.length*100)}% recent availability`:'Waiting for check history'}</span></div>
+ <div class="ping-slide-chart">${chart([{v:checks.map(x=>x.latency),c:t.status==='offline'?'var(--r)':'var(--g)'}],Math.max(1,...values),170)}</div>
+ <div class="ping-slide-history" aria-label="Recent ping status history">${bars}</div><div class="ping-history-caption"><span>${checks.length} recent checks</span><span>${t.checkedAt?`Last checked ${new Date(t.checkedAt).toLocaleTimeString('en-GB')}`:'No checks yet'}</span></div>
+ ${t.status==='offline'&&t.error?`<div class="ping-error">${E(t.error)}</div>`:''}</div></section>`}
 let ifScroll=0,trafficDevice=null,trafficOrder=[],R=3600;try{R=+localStorage.getItem('range')||3600}catch(e){}
 function moveTraffic(direction){const viewport=$('#ifViewport');if(!viewport)return;viewport.scrollLeft=Math.max(0,Math.min(viewport.scrollWidth-viewport.clientWidth,viewport.scrollLeft+direction*viewport.clientWidth));updateTrafficScroll()}
 function updateTrafficScroll(){const viewport=$('#ifViewport');if(!viewport)return;const max=viewport.scrollWidth-viewport.clientWidth;ifScroll=viewport.scrollLeft;
@@ -236,25 +261,87 @@ function updateTrafficScroll(){const viewport=$('#ifViewport');if(!viewport)retu
 const tm=ms=>new Date(ms).toLocaleString('en-GB',R>86400?{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}:{hour:'2-digit',minute:'2-digit'});
 function setR(v){R=v;try{localStorage.setItem('range',v)}catch(e){}route()}
 async function del(id){if(confirm('Remove this device?')){await api('/devices/'+id,{method:'DELETE'});location.hash='#/'}}
+let flowRange=3600,flowFilters={src:'',dst:'',protocol:''};
+try{flowRange=+localStorage.getItem('flowRange')||3600}catch(e){}
+const FLOW_COLORS=['#4f8cff','#2dd4a3','#f7c65b','#b879ff','#ff6b7a','#36c6d3'];
+const flowBytes=v=>{v=Number(v)||0;if(v<.05)return'0 B';const units=['B','KB','MB','GB','TB'];let i=0;while(v>=1000&&i<units.length-1){v/=1000;i++}return`${v.toFixed(i||v<10?1:0)} ${units[i]}`};
+const flowRate=v=>`${flowBytes((Number(v)||0)/8)}/s`;
+const flowProtocol=v=>({1:'ICMP',2:'IGMP',6:'TCP',17:'UDP',41:'IPv6',47:'GRE',50:'ESP',58:'ICMPv6',89:'OSPF',132:'SCTP'}[v]||`Protocol ${v}`);
+function flowDonut(title,rows,labelKey){
+ const entries=(rows||[]).slice(0,6).map(x=>({label:String(x[labelKey]??'Unknown'),value:Number(x.bytes)||0}));
+ const total=entries.reduce((a,x)=>a+x.value,0),colors=entries.map((_,i)=>FLOW_COLORS[i%FLOW_COLORS.length]);
+ let cursor=0;
+ const stops=entries.map((x,i)=>{const start=cursor;cursor+=total?x.value/total*100:0;return`${colors[i]} ${start.toFixed(2)}% ${cursor.toFixed(2)}%`}).join(',');
+ const legend=entries.map((x,i)=>`<div class="flow-legend-row"><span class="flow-legend-label" title="${E(x.label)}"><i style="background:${colors[i]}"></i>${E(x.label)}</span><b>${total?Math.round(x.value/total*100):0}%</b></div>`).join('');
+ return `<div class="card flow-break-card"><h2 class="flow-break-title">${title}</h2>${entries.length&&total?`<div class="flow-donut-wrap"><div class="flow-donut" style="background:conic-gradient(${stops})"><div class="flow-donut-center"><span>Total</span><b>${flowBytes(total)}</b></div></div><div class="flow-legend">${legend}</div></div>`:'<div class="flow-empty">Waiting for matching flow data</div>'}</div>`;
+}
+function flowChart(chart,range){
+ const series=chart.series||[],count=Math.max(2,...series.map(s=>s.values.length));
+ const max=Math.max(1,...Array.from({length:count},(_,i)=>series.reduce((n,s)=>n+(Number(s.values[i])||0),0)));
+ const W=900,H=270,L=62,R=18,T=12,B=32,PW=W-L-R,PH=H-T-B;
+ const y=v=>T+PH-(v/max)*PH,x=i=>L+i/(count-1)*PW;
+ const grids=[0,.25,.5,.75,1].map(f=>`<line x1="${L}" y1="${y(max*f)}" x2="${W-R}" y2="${y(max*f)}" stroke="var(--line)"/><text x="${L-8}" y="${y(max*f)+4}" text-anchor="end" fill="var(--mut)" font-size="11">${flowRate(max*f)}</text>`).join('');
+ const areas=[];let lower=Array(count).fill(0);
+ series.forEach((s,index)=>{
+  const upper=lower.map((v,i)=>v+(Number(s.values[i])||0));
+  const coords=[...upper.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`),...lower.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).reverse()].join(' ');
+  areas.push(`<polygon points="${coords}" fill="${FLOW_COLORS[index%FLOW_COLORS.length]}" opacity=".68"><title>${E(s.key)}</title></polygon>`);
+  lower=upper;
+ });
+ const labels=[0,.25,.5,.75,1].map(f=>`<text x="${L+f*PW}" y="${H-8}" text-anchor="${f===0?'start':f===1?'end':'middle'}" fill="var(--mut)" font-size="11">${new Date(chart.from+(range*1000)*f).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</text>`).join('');
+ const legend=series.map((s,i)=>`<span class="flow-legend-label"><i style="background:${FLOW_COLORS[i%FLOW_COLORS.length]}"></i>${E(s.key)}</span>`).join('');
+ return `<svg class="flow-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Stacked traffic rate by source">${grids}${areas.join('')}${labels}</svg><div class="history-legend">${legend||'<span class="mut">No traffic data</span>'}</div>`;
+}
+async function loadFlows(){
+ if(location.hash!=='#/flows')return;
+ const query=new URLSearchParams({range:String(flowRange)});
+ Object.entries(flowFilters).forEach(([k,v])=>{if(v)query.set(k,v)});
+ $('#app').innerHTML='<div class="card mut">Loading Traffic Flow analytics…</div>';
+ try{
+  const data=await api('/flows?'+query.toString());
+  if(location.hash!=='#/flows')return;
+  const l=data.listener,last=l.lastPacket?new Date(l.lastPacket).toLocaleString('en-GB'):'No packets received yet';
+  const listenerError=l.error?` · ${E(l.error)}`:'';
+  const online=l.lastPacket&&Date.now()-l.lastPacket<120000;
+  const statusClass=l.error?'error':online?'live':'';
+  const statusText=l.error?'Listener error':online?'Receiving NetFlow v9':'Waiting for NetFlow v9';
+  const rows=(data.sources||[]).map(x=>`<tr><td>${E(x.key)}</td><td>${flowRate(x.min)}</td><td>${flowRate(x.max)}</td><td>${flowRate(x.last)}</td><td>${flowRate(x.average)}</td><td>${x.share.toFixed(1)}%</td><td>${flowRate(x.p95)}</td><td>${flowBytes(x.bytes)}</td></tr>`).join('');
+  const protocolRows=(data.protocols||[]).map(x=>({...x,label:flowProtocol(x.label)}));
+  $('#app').innerHTML=`<section class="flow-page">
+   <div class="flow-head"><div><h1>Traffic Flow Analytics</h1><div class="mut">MikroTik NetFlow v9 · Listener ${E(l.host)}:${l.port}/UDP · Last packet: ${E(last)}${listenerError}</div></div>
+   <div class="flow-tools"><span class="flow-status ${statusClass}">${statusText}</span><select aria-label="Traffic history range" onchange="setFlowRange(this.value)">${[[3600,'Last hour'],[21600,'Last 6 hours'],[86400,'Last 24 hours'],[604800,'Last 7 days']].map(([v,t])=>`<option value="${v}" ${flowRange===v?'selected':''}>${t}</option>`).join('')}</select><button onclick="loadFlows()">Refresh</button></div></div>
+   <form class="card flow-filters" onsubmit="return applyFlowFilters()"><label>Source IP<input name="src" maxlength="64" placeholder="Exact source IP" value="${E(flowFilters.src)}"></label><label>Destination IP<input name="dst" maxlength="64" placeholder="Exact destination IP" value="${E(flowFilters.dst)}"></label><label>Protocol number<input name="protocol" type="number" min="0" max="255" placeholder="e.g. 6 TCP" value="${E(flowFilters.protocol)}"></label><button type="submit">Apply filters</button><button type="button" onclick="clearFlowFilters()">Clear</button></form>
+   <div class="flow-stats"><div class="flow-stat"><span>Observed traffic</span><b>${flowBytes(data.totals.bytes)}</b></div><div class="flow-stat"><span>Average rate</span><b>${flowRate(data.totals.rateBps)}</b></div><div class="flow-stat"><span>Flow records</span><b>${Number(data.totals.flows).toLocaleString('en-GB')}</b></div><div class="flow-stat"><span>Exporters seen</span><b>${data.totals.exporters}</b></div></div>
+   <div class="card"><div class="row"><span class="history-title">Traffic by source</span><span class="mut">${Number(data.totals.packets).toLocaleString('en-GB')} packets · ${l.records.toLocaleString('en-GB')} decoded since restart${l.errors?` · ${l.errors.toLocaleString('en-GB')} rejected`:''}</span></div>${flowChart(data.chart,data.range)}</div>
+   <div class="flow-breakdowns">${flowDonut('Top source AS / IP',data.topSources,'source')}${flowDonut('Top source ports',data.ports,'label')}${flowDonut('Protocols',protocolRows,'label')}${flowDonut('Top destination IPs',data.destinations,'label')}<div class="card flow-break-card"><h2 class="flow-break-title">Source countries</h2><div class="flow-empty">Country enrichment requires a local GeoIP database.<br>Source IP addresses are shown above instead.</div></div></div>
+   <div class="card flow-table"><div class="row"><span class="history-title">Source traffic summary</span><span class="mut">Rates are estimated from exported bytes per time bucket.</span></div><table><thead><tr><th>Source AS / IP</th><th>Min</th><th>Max</th><th>Last</th><th>Average</th><th>Share</th><th>~95th</th><th>Total</th></tr></thead><tbody>${rows||'<tr><td colspan="8" class="mut">No flow records match this time range and filters.</td></tr>'}</tbody></table></div>
+   <div class="flow-note">To receive data, configure the MikroTik Traffic-Flow target with the reachable IP address of this Dashmon server and UDP port ${l.port}. The listener binds to ${E(l.host)}; restrict UDP access to trusted exporters.</div>
+  </section>`;
+ }catch(e){if(location.hash==='#/flows')$('#app').innerHTML=`<div class="card off">Unable to load flow analytics: ${E(e.message||e)}</div>`}
+}
+function setFlowRange(value){flowRange=+value||3600;try{localStorage.setItem('flowRange',flowRange)}catch(e){}loadFlows()}
+function applyFlowFilters(){const form=document.querySelector('.flow-filters');flowFilters={src:form.elements.src.value.trim(),dst:form.elements.dst.value.trim(),protocol:form.elements.protocol.value};loadFlows();return false}
+function clearFlowFilters(){flowFilters={src:'',dst:'',protocol:''};loadFlows()}
 function route(){if(!ME)return;const h=location.hash,m=h.match(/^#\/d\/(.+)/);
  document.body.classList.toggle('kiosk',h==='#/slide');
  if(h==='#/slide'){if(!S.run){S.run=true;return startSlide()}return S.ready?showSlide(false):0}
  if(S.run)stopSlide();
- return m?detail(m[1]):home()}
+ return h==='#/flows'?loadFlows():m?detail(m[1]):home()}
 // ===== Slideshow =====
 const S={run:false,ready:false,i:0,list:[],iv:15,pz:false,t:null};
 function bar(){const p=$('#prog');p.style.animation='none';void p.offsetWidth;p.style.animation=`prog ${S.iv}s linear forwards`;p.style.animationPlayState=S.pz?'paused':'running'}
 function arm(){clearInterval(S.t);S.t=setInterval(()=>{if(!S.pz)slide(1)},S.iv*1000);bar()}
 async function showSlide(anim){
- if(!S.list.length){$('#app').innerHTML='<div class="card">No devices to display.</div>';return}
- await detail(S.list[S.i]);$('#sli').textContent=(S.i+1)+' / '+S.list.length;
+ if(!S.list.length){$('#app').innerHTML='<div class="card">No slides available. Add a device or ping target, then select it in Display settings.</div>';return}
+ const item=S.list[S.i];if(item.type==='ping')await pingDetail(item.id);else await detail(item.id);$('#sli').textContent=(S.i+1)+' / '+S.list.length;
  if(anim){const a=$('#app');a.classList.remove('sl');void a.offsetWidth;a.classList.add('sl')}}
 function slide(d){if(!S.list.length)return;S.i=(S.i+d+S.list.length)%S.list.length;showSlide(true);arm()}
 function pause(){S.pz=!S.pz;$('#pz').textContent=S.pz?'▶':'⏸';if(S.pz)$('#prog').style.animationPlayState='paused';else arm()}
 async function startSlide(){
- const [{devices},c]=await Promise.all([api('/devices'),api('/settings')]);
- let l=devices.filter(d=>c.slide.includes(d.id));if(!l.length)l=devices;
- S.list=l.map(d=>d.id);S.iv=c.interval||15;S.i=0;S.pz=false;S.ready=true;$('#pz').textContent='⏸';
+ const [{devices},{targets},c]=await Promise.all([api('/devices'),api('/pings'),api('/settings')]);
+ let l=devices.filter(d=>c.slideAll===undefined?!c.slide.length:(c.slideAll||c.slide.includes(d.id)));
+ S.list=[...l.map(d=>({type:'device',id:d.id})),...targets.filter(t=>(c.pingSlide||[]).includes(t.id)).map(t=>({type:'ping',id:t.id}))];
+ S.iv=c.interval||15;S.i=0;S.pz=false;S.ready=true;$('#pz').textContent='⏸';
  await showSlide(true);arm()}
 function stopSlide(){S.run=S.ready=false;clearInterval(S.t);if(document.fullscreenElement)document.exitFullscreen();$('#app').classList.remove('sl')}
 function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
@@ -296,19 +383,23 @@ async function chPw(){const r=await api('/password',{method:'POST',headers:J,bod
 async function logout(){await api('/logout',{method:'POST'});location.href='/login.html'}
 // ===== Display settings =====
 const cdlg=$('#cdlg');let C=null;
-async function openCfg(){const [{devices},s]=await Promise.all([api('/devices'),api('/settings')]);
- C={list:devices.map(d=>({id:d.id,name:d.name,type:d.type,on:!s.slide.length||s.slide.includes(d.id)}))};
+async function openCfg(){const [{devices},{targets},s]=await Promise.all([api('/devices'),api('/pings'),api('/settings')]);
+ C={list:devices.map(d=>({id:d.id,name:d.name,type:d.type,on:s.slideAll===undefined?!s.slide.length:(s.slideAll||s.slide.includes(d.id))})),
+  pings:targets.map(t=>({id:t.id,name:t.name,host:t.host,on:(s.pingSlide||[]).includes(t.id)}))};
  $('#civ').value=s.interval;drawCfg();cdlg.showModal()}
-function drawCfg(){$('#cl').innerHTML=C.list.length?C.list.map((x,i)=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)">
+function drawCfg(){
+ const devicesHtml=C.list.length?'<h3 style="margin:14px 0 4px">Devices</h3>'+C.list.map((x,i)=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)">
  <label style="margin:0;display:flex;gap:8px;align-items:center;color:var(--tx);flex:1"><input type="checkbox" style="width:auto;min-height:0" ${x.on?'checked':''} onchange="C.list[${i}].on=this.checked"> ${E(x.name)} <span class="tag">${x.type==='olt'?'OLT':'MikroTik'}</span></label>
- <span><button onclick="mv(${i},-1)" ${i?'':'disabled'}>▲</button> <button onclick="mv(${i},1)" ${i<C.list.length-1?'':'disabled'}>▼</button></span></div>`).join(''):'<div class="mut" style="margin-top:10px">No devices yet.</div>'}
+ <span><button onclick="mv(${i},-1)" ${i?'':'disabled'}>▲</button> <button onclick="mv(${i},1)" ${i<C.list.length-1?'':'disabled'}>▼</button></span></div>`).join(''):'<div class="mut" style="margin-top:10px">No devices yet.</div>';
+ const pingsHtml=C.pings.length?'<h3 style="margin:16px 0 4px">Ping monitors</h3>'+C.pings.map((x,i)=>`<label class="ck" style="padding:6px 0;border-bottom:1px solid var(--line)"><input type="checkbox" ${x.on?'checked':''} onchange="C.pings[${i}].on=this.checked"> ${E(x.name)} <span class="mut">${E(x.host)}</span></label>`).join(''):'<div class="mut" style="margin-top:14px">No ping monitors configured. Add targets from Menu → Manage ping monitors.</div>';
+ $('#cl').innerHTML=devicesHtml+pingsHtml}
 function mv(i,d){const j=i+d;[C.list[i],C.list[j]]=[C.list[j],C.list[i]];drawCfg()}
 async function saveCfg(){const on=C.list.filter(x=>x.on).map(x=>x.id);
- await api('/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({order:C.list.map(x=>x.id),slide:on.length===C.list.length?[]:on,interval:+$('#civ').value||15})});
+ await api('/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({order:C.list.map(x=>x.id),slide:on.length===C.list.length?[]:on,slideAll:on.length===C.list.length,pingSlide:C.pings.filter(x=>x.on).map(x=>x.id),interval:+$('#civ').value||15})});
  cdlg.close();route()}
-addEventListener('hashchange',route);let ME=null;api('/me').then(m=>{ME=m;document.body.classList.add(m.role);$('#acc').textContent=m.username;route();setInterval(()=>{if(location.hash.startsWith('#/d/')||S.run)route()},2000);setInterval(()=>{if(!location.hash.startsWith('#/d/')&&!S.run)route()},2000)});
+addEventListener('hashchange',route);let ME=null;api('/me').then(m=>{ME=m;document.body.classList.add(m.role);$('#acc').textContent=m.username;route();setInterval(()=>{if(location.hash.startsWith('#/d/')||S.run)route()},2000);setInterval(()=>{if(location.hash==='#/flows')loadFlows()},10000);setInterval(()=>{if(!location.hash.startsWith('#/d/')&&!S.run&&location.hash!=='#/flows')route()},2000)});
 const dlg=$('#dlg'),f=$('#f');
-const pdlg=$('#pdlg'),pf=$('#pf');
+const pdlg=$('#pdlg'),pf=$('#pf'),invdlg=$('#invdlg');
 async function loadPingList(){const {targets}=await api('/pings');
  $('#pingList').innerHTML=targets.length?targets.map(t=>`<div class="ping-manage-row"><div class="ping-manage-info"><div class="ping-manage-name"><span class="dot ${t.status}"></span>${E(t.name)}</div><div class="mut">${E(t.host)} · ${t.status==='online'?'ONLINE':t.status==='offline'?'OFFLINE':'PENDING'}</div></div><button type="button" class="d" onclick="delPing('${t.id}')">Remove</button></div>`).join(''):'<div class="mut">No ping monitors configured.</div>'}
 async function openPing(){pf.reset();$('#per').className='err';$('#per').textContent='';await loadPingList();pdlg.showModal()}

@@ -1,12 +1,15 @@
-const Database=require('better-sqlite3'),express=require('express'),fs=require('fs'),net=require('net'),snmp=require('net-snmp');
+const Database=require('better-sqlite3'),express=require('express'),fs=require('fs'),net=require('net'),snmp=require('net-snmp'),dgram=require('dgram');
 const crypto=require('crypto'),{execFile}=require('child_process'),{hashPw,checkPw}=require('./auth');
 const {RouterOSAPI}=require('node-routeros');
+const {createDecoder}=require('./netflow');
 const IF_SEC=+process.env.IF_SEC||2,RET=(+process.env.RETENTION_DAYS||14)*86400,PORT=process.env.PORT||8888,EVERY=(+process.env.POLL_SEC||15)*1000,KEEP=240,F='data/devices.json';
+const FLOW_PORT=Number(process.env.NETFLOW_PORT||2055),FLOW_HOST=process.env.NETFLOW_HOST||'0.0.0.0';
 fs.mkdirSync('data',{recursive:true});
 let devices=fs.existsSync(F)?JSON.parse(fs.readFileSync(F)):[];
 const state={},busy={},routerSessions=new Map(),log=[];
 const SF='data/settings.json';
-let settings={order:[],slide:[],interval:15,...(fs.existsSync(SF)?JSON.parse(fs.readFileSync(SF)):{})};
+let settings={order:[],slide:[],pingSlide:[],interval:15,...(fs.existsSync(SF)?JSON.parse(fs.readFileSync(SF)):{})};
+if(typeof settings.slideAll!=='boolean')settings.slideAll=!settings.slide.length;
 const PF='data/ping-targets.json';
 let pingTargets=fs.existsSync(PF)?JSON.parse(fs.readFileSync(PF)):[];
 const pingState={},pingBusy=new Set();
@@ -23,13 +26,16 @@ CREATE INDEX IF NOT EXISTS ix_i ON if_samples(device_id,name,t);
 CREATE TABLE IF NOT EXISTS events(t INTEGER,device_id TEXT,name TEXT,status TEXT,latency REAL,note TEXT);
 CREATE INDEX IF NOT EXISTS ix_e ON events(device_id,t);
 CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT);
-CREATE TABLE IF NOT EXISTS alerts(t INTEGER,device_id TEXT,kind TEXT,text TEXT,ok INTEGER,err TEXT);`);
+CREATE TABLE IF NOT EXISTS alerts(t INTEGER,device_id TEXT,kind TEXT,text TEXT,ok INTEGER,err TEXT);
+CREATE TABLE IF NOT EXISTS flow_records(t INTEGER,exporter TEXT,src TEXT,dst TEXT,src_port INTEGER,dst_port INTEGER,protocol INTEGER,bytes REAL,packets REAL,src_as INTEGER,dst_as INTEGER,input_if INTEGER,output_if INTEGER);
+CREATE INDEX IF NOT EXISTS ix_flow_t ON flow_records(t);
+CREATE INDEX IF NOT EXISTS ix_flow_src_t ON flow_records(src,t);`);
 const insS=db.prepare('INSERT INTO samples VALUES(?,?,?,?,?,?)'),insI=db.prepare('INSERT INTO if_samples VALUES(?,?,?,?,?)'),insE=db.prepare('INSERT INTO events VALUES(?,?,?,?,?,?)');
 const saveIf=db.transaction((id,t,rows)=>rows.forEach(r=>insI.run(id,t,r.name,r.rx,r.tx)));
 const qS=db.prepare('SELECT CAST((t-?)*1.0/? AS INTEGER) i,AVG(lat) lat,AVG(cpu) cpu,AVG(ram) ram,AVG(temp) temp,COUNT(*) n,SUM(lat IS NULL) m FROM samples WHERE device_id=? AND t>=? GROUP BY i');
 const qI=db.prepare('SELECT CAST((t-?)*1.0/? AS INTEGER) i,AVG(rx) rx,AVG(tx) tx FROM if_samples WHERE device_id=? AND name=? AND t>=? GROUP BY i');
 const qE=db.prepare('SELECT t,device_id id,name,status,latency,note FROM events WHERE device_id=? ORDER BY t DESC LIMIT 10');
-const purge=()=>{const c=Math.floor(Date.now()/1000)-RET;for(const t of['samples','if_samples','events','alerts'])db.prepare(`DELETE FROM ${t} WHERE t<?`).run(c)};
+const purge=()=>{const c=Math.floor(Date.now()/1000)-RET;for(const t of['samples','if_samples','events','alerts','flow_records'])db.prepare(`DELETE FROM ${t} WHERE t<?`).run(c)};
 const purgeDev=id=>{for(const t of['samples','if_samples','events','alerts'])db.prepare(`DELETE FROM ${t} WHERE device_id=?`).run(id);for(let i=log.length;i--;)if(log[i].id===id)log.splice(i,1)};
 db.prepare('SELECT t,device_id id,name,status,latency,note FROM events ORDER BY t DESC LIMIT 60').all().forEach(e=>log.push({...e,t:e.t*1000}));
 purge();setInterval(purge,3600e3);
@@ -62,6 +68,22 @@ const unalloc=id=>{for(const u of db.prepare('SELECT id,devices FROM users').all
 const save=()=>fs.writeFileSync(F,JSON.stringify(devices,null,1));
 const app=express();app.use(express.json());
 app.use(gate);app.use(express.static('public'));
+
+const flowDecoder=createDecoder(),flowStats={packets:0,records:0,errors:0,lastPacket:null,exporters:new Set(),error:null};
+const saveFlow=db.prepare('INSERT INTO flow_records VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)');
+const saveFlows=db.transaction((records,t,exporter)=>records.forEach(x=>saveFlow.run(t,exporter,x.src,x.dst,x.srcPort,x.dstPort,x.protocol,x.bytes,x.packets,x.srcAs,x.dstAs,x.inputIf,x.outputIf)));
+const flowSocket=dgram.createSocket('udp4');
+flowSocket.on('message',(packet,remote)=>{
+  const exporter=remote.address.replace(/^::ffff:/,'');
+  flowStats.packets++;flowStats.lastPacket=Date.now();if(flowStats.exporters.size<256)flowStats.exporters.add(exporter);
+  try{
+    const records=flowDecoder(packet,exporter);
+    if(records.length)saveFlows(records,Math.floor(Date.now()/1000),exporter);
+    flowStats.records+=records.length;
+  }catch(e){flowStats.errors++;flowStats.lastError=String(e.message||e);console.error('NetFlow v9 packet rejected:',flowStats.lastError)}
+});
+flowSocket.on('error',e=>{flowStats.error=String(e.message||e);console.error(`NetFlow UDP listener ${FLOW_HOST}:${FLOW_PORT}:`,flowStats.error);flowSocket.close()});
+flowSocket.bind(FLOW_PORT,FLOW_HOST,()=>{flowStats.error=null;console.log(`NetFlow v9: listening on ${FLOW_HOST}:${FLOW_PORT}/UDP`)});
 
 const tcp=(host,port)=>new Promise((ok,no)=>{const t=Date.now(),s=net.connect({host,port,timeout:3000},()=>{s.destroy();ok(Date.now()-t)});
   s.on('error',no).on('timeout',()=>{s.destroy();no(new Error('timeout'))})});
@@ -205,9 +227,61 @@ app.post('/api/pings',adm,async(q,r)=>{
 });
 app.delete('/api/pings/:id',adm,(q,r)=>{
   if(!pingTargets.some(t=>t.id===q.params.id))return r.sendStatus(404);
-  pingTargets=pingTargets.filter(t=>t.id!==q.params.id);delete pingState[q.params.id];saveP();r.sendStatus(204);
+  pingTargets=pingTargets.filter(t=>t.id!==q.params.id);delete pingState[q.params.id];saveP();
+  const pingSlide=(settings.pingSlide||[]).filter(id=>id!==q.params.id);
+  if(pingSlide.length!==(settings.pingSlide||[]).length){settings.pingSlide=pingSlide;saveS()}
+  r.sendStatus(204);
 });
 app.get('/api/devices',(q,r)=>r.json({devices:sorted().filter(d=>canSee(q.user,d.id)).map(brief),log:log.filter(x=>canSee(q.user,x.id))}));
+app.get('/api/flows',(q,r)=>{
+  const range=Math.min(7*86400,Math.max(600,+q.query.range||3600)),now=Math.floor(Date.now()/1000),start=now-range;
+  const filters=[],params=[start];
+  const src=String(q.query.src||'').trim().slice(0,64),dst=String(q.query.dst||'').trim().slice(0,64);
+  if(src){filters.push('src=?');params.push(src)}
+  if(dst){filters.push('dst=?');params.push(dst)}
+  if(q.query.protocol!==undefined&&q.query.protocol!==''){
+    const protocol=Number(q.query.protocol);
+    if(!Number.isInteger(protocol)||protocol<0||protocol>255)return r.status(400).json({error:'Protocol must be a number from 0 to 255'});
+    filters.push('protocol=?');params.push(protocol);
+  }
+  const where='t>=?'+(filters.length?' AND '+filters.join(' AND '):'');
+  const total=db.prepare(`SELECT COALESCE(SUM(bytes),0) bytes,COALESCE(SUM(packets),0) packets,COUNT(*) flows,COUNT(DISTINCT exporter) exporters FROM flow_records WHERE ${where}`).get(...params);
+  const bucketSize=Math.max(10,Math.ceil(range/120)),from=Math.floor(start/bucketSize)*bucketSize,bucketCount=Math.min(800,Math.ceil((now-from)/bucketSize)+1);
+  const sourceExpr="CASE WHEN src_as IS NOT NULL AND src_as>0 THEN 'AS '||src_as ELSE src END";
+  const topSources=db.prepare(`SELECT ${sourceExpr} source,SUM(bytes) bytes,SUM(packets) packets,COUNT(*) flows FROM flow_records WHERE ${where} GROUP BY source ORDER BY bytes DESC LIMIT 20`).all(...params);
+  const topKeys=topSources.slice(0,5).map(x=>x.source);
+  const chartRows=topKeys.length?db.prepare(`SELECT CAST((t-?)/? AS INTEGER) bucket,CASE WHEN ${sourceExpr} IN (${topKeys.map(()=>'?').join(',')}) THEN ${sourceExpr} ELSE 'Other' END source,SUM(bytes) bytes FROM flow_records WHERE ${where} GROUP BY bucket,source`).all(from,bucketSize,...topKeys,...params):[];
+  const sourceRows=topSources.length?db.prepare(`SELECT CAST((t-?)/? AS INTEGER) bucket,${sourceExpr} source,SUM(bytes) bytes FROM flow_records WHERE ${where} AND ${sourceExpr} IN (${topSources.map(()=>'?').join(',')}) GROUP BY bucket,source`).all(from,bucketSize,...params,...topSources.map(x=>x.source)):[];
+  const seriesMap=new Map(topKeys.map(key=>[key,{key,values:Array(bucketCount).fill(0)}]));
+  const other=Array(bucketCount).fill(0);
+  for(const row of chartRows){
+    if(row.bucket<0||row.bucket>=bucketCount)continue;
+    const values=seriesMap.get(row.source)?.values||other;
+    values[row.bucket]+=Number(row.bytes||0)*8/bucketSize;
+  }
+  if(chartRows.some(x=>!seriesMap.has(x.source)))seriesMap.set('Other',{key:'Other',values:other});
+  const grouped=new Map();
+  for(const row of sourceRows){
+    const entry=grouped.get(row.source)||{key:row.source,bytes:0,rates:Array(bucketCount).fill(0)};
+    if(row.bucket>=0&&row.bucket<bucketCount){entry.bytes+=Number(row.bytes||0);entry.rates[row.bucket]+=Number(row.bytes||0)*8/bucketSize}
+    grouped.set(row.source,entry);
+  }
+  const shareTotal=Number(total.bytes)||0;
+  const sources=[...grouped.values()].map(x=>{
+    const rates=x.rates,sorted=[...rates].sort((a,b)=>a-b);
+    return{key:x.key,bytes:x.bytes,share:shareTotal?x.bytes/shareTotal*100:0,min:Math.min(...rates),max:Math.max(...rates),last:rates.filter(Boolean).slice(-1)[0]||0,average:rates.reduce((a,b)=>a+b,0)/rates.length,p95:sorted[Math.max(0,Math.ceil(sorted.length*.95)-1)]||0};
+  }).sort((a,b)=>b.bytes-a.bytes).slice(0,20);
+  const breakdown=(expr,alias,limit=8)=>db.prepare(`SELECT ${expr} ${alias},SUM(bytes) bytes,COUNT(*) flows FROM flow_records WHERE ${where} GROUP BY ${alias} ORDER BY bytes DESC LIMIT ${limit}`).all(...params);
+  const ports=breakdown("COALESCE(CAST(src_port AS TEXT),'Unknown')",'label');
+  const protocols=breakdown("COALESCE(CAST(protocol AS TEXT),'Unknown')",'label');
+  const destinations=breakdown('dst','label');
+  r.json({
+    range,from:from*1000,to:now*1000,listener:{host:FLOW_HOST,port:FLOW_PORT,packets:flowStats.packets,records:flowStats.records,errors:flowStats.errors,lastError:flowStats.lastError,lastPacket:flowStats.lastPacket,exporters:flowStats.exporters.size,error:flowStats.error},
+    totals:{bytes:Number(total.bytes)||0,packets:Number(total.packets)||0,flows:Number(total.flows)||0,exporters:Number(total.exporters)||0,rateBps:(Number(total.bytes)||0)*8/range},
+    chart:{step:bucketSize*1000,from:from*1000,series:[...seriesMap.values()]},
+    sources,topSources,ports,protocols,destinations
+  });
+});
 app.get('/api/devices/:id',(q,r)=>{
   const d=devices.find(x=>x.id===q.params.id);if(!d||!canSee(q.user,d.id))return r.sendStatus(404);
   const s=state[d.id]||{},range=Math.min(30*86400,Math.max(600,+q.query.range||3600));
@@ -228,9 +302,13 @@ app.post('/api/devices',adm,async(q,r)=>{
   const d={...b,id:Date.now().toString(36)};devices.push(d);save();await poll(d);r.json(brief(d))});
 app.delete('/api/devices/:id',adm,(q,r)=>{devices=devices.filter(x=>x.id!==q.params.id);delete state[q.params.id];dropRouterSession(q.params.id);save();purgeDev(q.params.id);unalloc(q.params.id);
   settings.order=settings.order.filter(x=>x!==q.params.id);settings.slide=settings.slide.filter(x=>x!==q.params.id);saveS();r.sendStatus(204)});
-app.get('/api/settings',(q,r)=>{const a=allowed(q.user);r.json(a?{...settings,order:settings.order.filter(x=>a.has(x)),slide:settings.slide.filter(x=>a.has(x))}:settings)});
+app.get('/api/settings',(q,r)=>{const a=allowed(q.user),pingSlide=(settings.pingSlide||[]).filter(id=>pingTargets.some(t=>t.id===id));
+  r.json(a?{...settings,order:settings.order.filter(x=>a.has(x)),slide:settings.slide.filter(x=>a.has(x)),pingSlide}: {...settings,pingSlide})});
 app.put('/api/settings',adm,(q,r)=>{const b=q.body||{},ids=Array.isArray(b.order)?b.order.map(String):[];
-  settings={order:ids,slide:(Array.isArray(b.slide)?b.slide.map(String):[]).filter(x=>ids.includes(x)),interval:Math.min(300,Math.max(5,+b.interval||15))};
+  const pingSlide=Array.isArray(b.pingSlide)?b.pingSlide.map(String):(settings.pingSlide||[]);
+  settings={order:ids,slide:(Array.isArray(b.slide)?b.slide.map(String):[]).filter(x=>ids.includes(x)),
+    slideAll:typeof b.slideAll==='boolean'?b.slideAll:(Array.isArray(b.slide)?!b.slide.length:settings.slideAll),
+    pingSlide:[...new Set(pingSlide)].filter(id=>pingTargets.some(t=>t.id===id)),interval:Math.min(300,Math.max(5,+b.interval||15))};
   saveS();r.json(settings)});;
 
 app.post('/api/login',(q,r)=>{
@@ -275,5 +353,5 @@ for(const d of devices)state[d.id]={history:db.prepare('SELECT lat,cpu,ram,temp 
 devices.forEach(poll);setInterval(()=>devices.forEach(poll),EVERY);
 setInterval(()=>devices.forEach(pollTraffic),IF_SEC*1000);
 pingTargets.forEach(pollPing);setInterval(()=>pingTargets.forEach(pollPing),EVERY);
-for(const sg of['SIGINT','SIGTERM'])process.on(sg,()=>{for(const id of routerSessions.keys())dropRouterSession(id);try{db.close()}catch(e){}process.exit(0)});
+for(const sg of['SIGINT','SIGTERM'])process.on(sg,()=>{for(const id of routerSessions.keys())dropRouterSession(id);try{flowSocket.close()}catch(e){}try{db.close()}catch(e){}process.exit(0)});
 app.listen(PORT,()=>console.log('Dashmon: http://localhost:'+PORT));
