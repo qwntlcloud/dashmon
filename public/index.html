@@ -50,6 +50,9 @@ label{display:block;margin:10px 0 3px;color:var(--mut);font-size:12px}input,sele
 @keyframes prog{from{width:0}to{width:100%}}@keyframes sl{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 #app.sl{animation:sl .5s ease-out}@media(prefers-reduced-motion:reduce){#app.sl{animation:none}}
 body.kiosk .nokiosk,body.kiosk .act,body.kiosk .header-menu,body.kiosk .sys,body.kiosk .clock{display:none}
+body.kiosk .flow-filters,body.kiosk .flow-table,body.kiosk .flow-note,body.kiosk .flow-tools select,body.kiosk .flow-tools button{display:none}
+body.kiosk .flow-page{gap:9px}body.kiosk .flow-chart{height:clamp(140px,23vh,220px)}body.kiosk .flow-break-card{min-height:160px;padding:11px}body.kiosk .flow-donut{width:96px;height:96px}body.kiosk .flow-donut-wrap{gap:10px}body.kiosk .flow-legend{gap:5px}
+body.kiosk .flow-breakdowns{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}body.kiosk .flow-break-card:nth-child(n+3){display:none}
 .kc{display:none;position:fixed;right:14px;bottom:14px;gap:6px;align-items:center;z-index:9;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;opacity:.55}.kc:hover,.kc:focus-within{opacity:1}body.kiosk .kc{display:flex;top:8px;bottom:auto;opacity:.85}
 body.kiosk main{padding-top:10px;padding-bottom:16px}body.kiosk .device-head{gap:12px;padding:9px 14px;margin-bottom:8px}.device-head .device-art{width:50px;height:50px}.device-head .device-art svg{width:34px;height:34px}body.kiosk .device-title{font-size:20px}body.kiosk .overview-heading h2{margin:8px 0 6px}body.kiosk .stats{gap:8px;margin-bottom:8px}body.kiosk .resource-card{min-height:145px;padding:10px}body.kiosk .metric-icon{width:29px;height:29px}body.kiosk .metric-icon svg{width:17px;height:17px}body.kiosk .metric-head{gap:7px;font-size:12px}body.kiosk .gauge-wrap,body.kiosk .gauge-svg{height:65px}body.kiosk .gauge-label{top:42px}body.kiosk .metric-main{height:60px}body.kiosk .resource-card .chart{height:22px;margin-top:2px}body.kiosk .metric-note{height:20px;font-size:10px}
 body.kiosk .stats{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -68,6 +71,11 @@ button,.btn{min-height:40px}input,select{font-size:16px;min-height:40px}dialog{m
 @media(max-width:380px){.stats{grid-template-columns:1fr}.clock{display:none}}.err{color:var(--r);margin-top:8px}
 @media(max-width:700px){.flow-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.flow-breakdowns{grid-template-columns:1fr}.flow-filters{grid-template-columns:1fr 1fr}.flow-chart{height:220px}.flow-donut{width:106px;height:106px}}
 @media(max-width:380px){.flow-filters{grid-template-columns:1fr}.flow-head h1{font-size:21px}}
+.flow-breakdowns{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.flow-breakdowns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.flow-breakdowns{grid-template-columns:1fr}}
+body.kiosk .flow-breakdowns{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:700px){body.kiosk .flow-breakdowns{grid-template-columns:1fr}}
 </style></head><body>
 <header><a href="#/" class="brand">DASH<b>MON</b><small>NETWORK MONITOR</small></a><div class="sp"></div>
 <div class="sys" id="sys"><i></i><div><b>Loading…</b><span></span></div></div>
@@ -124,7 +132,7 @@ button,.btn{min-height:40px}input,select{font-size:16px;min-height:40px}dialog{m
 <dialog id="adlg"><h3 id="at" style="margin:0"></h3><label>Current password</label><input id="apw" type="password" autocomplete="current-password"><label>New password (at least 6 characters)</label><input id="anw" type="password" autocomplete="new-password"><div class="err" id="aer"></div>
 <div class="row" style="margin-top:14px"><button onclick="adlg.close()">Close</button><span><button onclick="chPw()">Change password</button> <button class="d" onclick="logout()">Sign out</button></span></div></dialog>
 <div id="prog"></div><div class="kc"><span id="sli" class="mut"></span><button onclick="slide(-1)" title="Previous">◀</button><button id="pz" onclick="pause()" title="Pause">⏸</button><button onclick="slide(1)" title="Next">▶</button><button onclick="fs()" title="Fullscreen">⛶</button><button onclick="location.hash='#/'" title="Exit slideshow">✕</button></div>
-<dialog id="cdlg"><h3 style="margin:0 0 4px">Display settings</h3><div class="mut">Choose which devices and ping targets appear in the slideshow. The home dashboard and device pages are not affected.</div>
+<dialog id="cdlg"><h3 style="margin:0 0 4px">Display settings</h3><div class="mut">Choose which devices, ping targets, and analytics appear in the slideshow. The home dashboard and device pages are not affected.</div>
 <div id="cl"></div><label>Advance slide every (seconds)</label><input id="civ" type="number" min="5" max="300">
 <div class="row" style="margin-top:14px"><button onclick="cdlg.close()">Cancel</button><button onclick="saveCfg()">Save</button></div></dialog>
 <script>
@@ -267,13 +275,13 @@ const FLOW_COLORS=['#4f8cff','#2dd4a3','#f7c65b','#b879ff','#ff6b7a','#36c6d3'];
 const flowBytes=v=>{v=Number(v)||0;if(v<.05)return'0 B';const units=['B','KB','MB','GB','TB'];let i=0;while(v>=1000&&i<units.length-1){v/=1000;i++}return`${v.toFixed(i||v<10?1:0)} ${units[i]}`};
 const flowRate=v=>`${flowBytes((Number(v)||0)/8)}/s`;
 const flowProtocol=v=>({1:'ICMP',2:'IGMP',6:'TCP',17:'UDP',41:'IPv6',47:'GRE',50:'ESP',58:'ICMPv6',89:'OSPF',132:'SCTP'}[v]||`Protocol ${v}`);
-function flowDonut(title,rows,labelKey){
+function flowDonut(title,rows,labelKey,emptyMessage='Waiting for matching flow data'){
  const entries=(rows||[]).slice(0,6).map(x=>({label:String(x[labelKey]??'Unknown'),value:Number(x.bytes)||0}));
  const total=entries.reduce((a,x)=>a+x.value,0),colors=entries.map((_,i)=>FLOW_COLORS[i%FLOW_COLORS.length]);
  let cursor=0;
  const stops=entries.map((x,i)=>{const start=cursor;cursor+=total?x.value/total*100:0;return`${colors[i]} ${start.toFixed(2)}% ${cursor.toFixed(2)}%`}).join(',');
  const legend=entries.map((x,i)=>`<div class="flow-legend-row"><span class="flow-legend-label" title="${E(x.label)}"><i style="background:${colors[i]}"></i>${E(x.label)}</span><b>${total?Math.round(x.value/total*100):0}%</b></div>`).join('');
- return `<div class="card flow-break-card"><h2 class="flow-break-title">${title}</h2>${entries.length&&total?`<div class="flow-donut-wrap"><div class="flow-donut" style="background:conic-gradient(${stops})"><div class="flow-donut-center"><span>Total</span><b>${flowBytes(total)}</b></div></div><div class="flow-legend">${legend}</div></div>`:'<div class="flow-empty">Waiting for matching flow data</div>'}</div>`;
+ return `<div class="card flow-break-card"><h2 class="flow-break-title">${title}</h2>${entries.length&&total?`<div class="flow-donut-wrap"><div class="flow-donut" style="background:conic-gradient(${stops})"><div class="flow-donut-center"><span>Total</span><b>${flowBytes(total)}</b></div></div><div class="flow-legend">${legend}</div></div>`:`<div class="flow-empty">${E(emptyMessage)}</div>`}</div>`;
 }
 function flowChart(chart,range){
  const series=chart.series||[],count=Math.max(2,...series.map(s=>s.values.length));
@@ -285,21 +293,22 @@ function flowChart(chart,range){
  series.forEach((s,index)=>{
   const upper=lower.map((v,i)=>v+(Number(s.values[i])||0));
   const coords=[...upper.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`),...lower.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).reverse()].join(' ');
-  areas.push(`<polygon points="${coords}" fill="${FLOW_COLORS[index%FLOW_COLORS.length]}" opacity=".68"><title>${E(s.key)}</title></polygon>`);
+  areas.push(`<polygon points="${coords}" fill="${FLOW_COLORS[index%FLOW_COLORS.length]}" opacity=".92"><title>${E(s.key)}</title></polygon>`);
   lower=upper;
  });
  const labels=[0,.25,.5,.75,1].map(f=>`<text x="${L+f*PW}" y="${H-8}" text-anchor="${f===0?'start':f===1?'end':'middle'}" fill="var(--mut)" font-size="11">${new Date(chart.from+(range*1000)*f).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</text>`).join('');
  const legend=series.map((s,i)=>`<span class="flow-legend-label"><i style="background:${FLOW_COLORS[i%FLOW_COLORS.length]}"></i>${E(s.key)}</span>`).join('');
  return `<svg class="flow-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Stacked traffic rate by source">${grids}${areas.join('')}${labels}</svg><div class="history-legend">${legend||'<span class="mut">No traffic data</span>'}</div>`;
 }
-async function loadFlows(){
- if(location.hash!=='#/flows')return;
+async function loadFlows(fromSlide=false){
+ const active=()=>location.hash==='#/flows'||(fromSlide&&S.run&&S.list[S.i]&&S.list[S.i].type==='flows');
+ if(!active())return;
  const query=new URLSearchParams({range:String(flowRange)});
  Object.entries(flowFilters).forEach(([k,v])=>{if(v)query.set(k,v)});
  $('#app').innerHTML='<div class="card mut">Loading Traffic Flow analytics…</div>';
  try{
   const data=await api('/flows?'+query.toString());
-  if(location.hash!=='#/flows')return;
+  if(!active())return;
   const l=data.listener,last=l.lastPacket?new Date(l.lastPacket).toLocaleString('en-GB'):'No packets received yet';
   const listenerError=l.error?` · ${E(l.error)}`:'';
   const online=l.lastPacket&&Date.now()-l.lastPacket<120000;
@@ -312,19 +321,19 @@ async function loadFlows(){
    <div class="flow-tools"><span class="flow-status ${statusClass}">${statusText}</span><select aria-label="Traffic history range" onchange="setFlowRange(this.value)">${[[3600,'Last hour'],[21600,'Last 6 hours'],[86400,'Last 24 hours'],[604800,'Last 7 days']].map(([v,t])=>`<option value="${v}" ${flowRange===v?'selected':''}>${t}</option>`).join('')}</select><button onclick="loadFlows()">Refresh</button></div></div>
    <form class="card flow-filters" onsubmit="return applyFlowFilters()"><label>Source IP<input name="src" maxlength="64" placeholder="Exact source IP" value="${E(flowFilters.src)}"></label><label>Destination IP<input name="dst" maxlength="64" placeholder="Exact destination IP" value="${E(flowFilters.dst)}"></label><label>Protocol number<input name="protocol" type="number" min="0" max="255" placeholder="e.g. 6 TCP" value="${E(flowFilters.protocol)}"></label><button type="submit">Apply filters</button><button type="button" onclick="clearFlowFilters()">Clear</button></form>
    <div class="flow-stats"><div class="flow-stat"><span>Observed traffic</span><b>${flowBytes(data.totals.bytes)}</b></div><div class="flow-stat"><span>Average rate</span><b>${flowRate(data.totals.rateBps)}</b></div><div class="flow-stat"><span>Flow records</span><b>${Number(data.totals.flows).toLocaleString('en-GB')}</b></div><div class="flow-stat"><span>Exporters seen</span><b>${data.totals.exporters}</b></div></div>
-   <div class="card"><div class="row"><span class="history-title">Traffic by source</span><span class="mut">${Number(data.totals.packets).toLocaleString('en-GB')} packets · ${l.records.toLocaleString('en-GB')} decoded since restart${l.errors?` · ${l.errors.toLocaleString('en-GB')} rejected`:''}</span></div>${flowChart(data.chart,data.range)}</div>
-   <div class="flow-breakdowns">${flowDonut('Top source AS / IP',data.topSources,'source')}${flowDonut('Top source ports',data.ports,'label')}${flowDonut('Protocols',protocolRows,'label')}${flowDonut('Top destination IPs',data.destinations,'label')}<div class="card flow-break-card"><h2 class="flow-break-title">Source countries</h2><div class="flow-empty">Country enrichment requires a local GeoIP database.<br>Source IP addresses are shown above instead.</div></div></div>
-   <div class="card flow-table"><div class="row"><span class="history-title">Source traffic summary</span><span class="mut">Rates are estimated from exported bytes per time bucket.</span></div><table><thead><tr><th>Source AS / IP</th><th>Min</th><th>Max</th><th>Last</th><th>Average</th><th>Share</th><th>~95th</th><th>Total</th></tr></thead><tbody>${rows||'<tr><td colspan="8" class="mut">No flow records match this time range and filters.</td></tr>'}</tbody></table></div>
+   <div class="card"><div class="row"><span class="history-title">Stacked traffic by source IP</span><span class="mut">${Number(data.totals.packets).toLocaleString('en-GB')} packets · ${l.records.toLocaleString('en-GB')} decoded since restart${l.errors?` · ${l.errors.toLocaleString('en-GB')} rejected`:''}</span></div>${flowChart(data.chart,data.range)}</div>
+   <div class="flow-breakdowns">${flowDonut('Top source IPs',data.topSources,'source')}${flowDonut('Top source ASNs',data.topAsns,'label',data.asnDatabase.error?'ASN database could not be opened; check the Dashmon service log.':data.asnDatabase.enabled?'No source ASNs could be resolved for this range.':'Add a local ASN database to show AS numbers and provider names.')}${flowDonut('Top source ports',data.ports,'label')}${flowDonut('Protocols',protocolRows,'label')}${flowDonut('Top destination IPs',data.destinations,'label')}</div>
+   <div class="card flow-table"><div class="row"><span class="history-title">Source IP traffic summary</span><span class="mut">Rates are estimated from exported bytes per time bucket.</span></div><table><thead><tr><th>Source IP</th><th>Min</th><th>Max</th><th>Last</th><th>Average</th><th>Share</th><th>~95th</th><th>Total</th></tr></thead><tbody>${rows||'<tr><td colspan="8" class="mut">No flow records match this time range and filters.</td></tr>'}</tbody></table></div>
    <div class="flow-note">To receive data, configure the MikroTik Traffic-Flow target with the reachable IP address of this Dashmon server and UDP port ${l.port}. The listener binds to ${E(l.host)}; restrict UDP access to trusted exporters.</div>
   </section>`;
- }catch(e){if(location.hash==='#/flows')$('#app').innerHTML=`<div class="card off">Unable to load flow analytics: ${E(e.message||e)}</div>`}
+ }catch(e){if(active())$('#app').innerHTML=`<div class="card off">Unable to load flow analytics: ${E(e.message||e)}</div>`}
 }
 function setFlowRange(value){flowRange=+value||3600;try{localStorage.setItem('flowRange',flowRange)}catch(e){}loadFlows()}
 function applyFlowFilters(){const form=document.querySelector('.flow-filters');flowFilters={src:form.elements.src.value.trim(),dst:form.elements.dst.value.trim(),protocol:form.elements.protocol.value};loadFlows();return false}
 function clearFlowFilters(){flowFilters={src:'',dst:'',protocol:''};loadFlows()}
 function route(){if(!ME)return;const h=location.hash,m=h.match(/^#\/d\/(.+)/);
  document.body.classList.toggle('kiosk',h==='#/slide');
- if(h==='#/slide'){if(!S.run){S.run=true;return startSlide()}return S.ready?showSlide(false):0}
+ if(h==='#/slide'){if(!S.run){S.run=true;return startSlide()}return S.ready?(S.list[S.i]&&S.list[S.i].type==='flows'?0:showSlide(false)):0}
  if(S.run)stopSlide();
  return h==='#/flows'?loadFlows():m?detail(m[1]):home()}
 // ===== Slideshow =====
@@ -333,14 +342,14 @@ function bar(){const p=$('#prog');p.style.animation='none';void p.offsetWidth;p.
 function arm(){clearInterval(S.t);S.t=setInterval(()=>{if(!S.pz)slide(1)},S.iv*1000);bar()}
 async function showSlide(anim){
  if(!S.list.length){$('#app').innerHTML='<div class="card">No slides available. Add a device or ping target, then select it in Display settings.</div>';return}
- const item=S.list[S.i];if(item.type==='ping')await pingDetail(item.id);else await detail(item.id);$('#sli').textContent=(S.i+1)+' / '+S.list.length;
+ const item=S.list[S.i];if(item.type==='ping')await pingDetail(item.id);else if(item.type==='flows')await loadFlows(true);else await detail(item.id);$('#sli').textContent=(S.i+1)+' / '+S.list.length;
  if(anim){const a=$('#app');a.classList.remove('sl');void a.offsetWidth;a.classList.add('sl')}}
 function slide(d){if(!S.list.length)return;S.i=(S.i+d+S.list.length)%S.list.length;showSlide(true);arm()}
 function pause(){S.pz=!S.pz;$('#pz').textContent=S.pz?'▶':'⏸';if(S.pz)$('#prog').style.animationPlayState='paused';else arm()}
 async function startSlide(){
  const [{devices},{targets},c]=await Promise.all([api('/devices'),api('/pings'),api('/settings')]);
  let l=devices.filter(d=>c.slideAll===undefined?!c.slide.length:(c.slideAll||c.slide.includes(d.id)));
- S.list=[...l.map(d=>({type:'device',id:d.id})),...targets.filter(t=>(c.pingSlide||[]).includes(t.id)).map(t=>({type:'ping',id:t.id}))];
+ S.list=[...l.map(d=>({type:'device',id:d.id})),...targets.filter(t=>(c.pingSlide||[]).includes(t.id)).map(t=>({type:'ping',id:t.id})),...(c.flowSlide?[{type:'flows'}]:[])];
  S.iv=c.interval||15;S.i=0;S.pz=false;S.ready=true;$('#pz').textContent='⏸';
  await showSlide(true);arm()}
 function stopSlide(){S.run=S.ready=false;clearInterval(S.t);if(document.fullscreenElement)document.exitFullscreen();$('#app').classList.remove('sl')}
@@ -385,19 +394,20 @@ async function logout(){await api('/logout',{method:'POST'});location.href='/log
 const cdlg=$('#cdlg');let C=null;
 async function openCfg(){const [{devices},{targets},s]=await Promise.all([api('/devices'),api('/pings'),api('/settings')]);
  C={list:devices.map(d=>({id:d.id,name:d.name,type:d.type,on:s.slideAll===undefined?!s.slide.length:(s.slideAll||s.slide.includes(d.id))})),
-  pings:targets.map(t=>({id:t.id,name:t.name,host:t.host,on:(s.pingSlide||[]).includes(t.id)}))};
+  pings:targets.map(t=>({id:t.id,name:t.name,host:t.host,on:(s.pingSlide||[]).includes(t.id)})),flow:!!s.flowSlide};
  $('#civ').value=s.interval;drawCfg();cdlg.showModal()}
 function drawCfg(){
  const devicesHtml=C.list.length?'<h3 style="margin:14px 0 4px">Devices</h3>'+C.list.map((x,i)=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)">
  <label style="margin:0;display:flex;gap:8px;align-items:center;color:var(--tx);flex:1"><input type="checkbox" style="width:auto;min-height:0" ${x.on?'checked':''} onchange="C.list[${i}].on=this.checked"> ${E(x.name)} <span class="tag">${x.type==='olt'?'OLT':'MikroTik'}</span></label>
  <span><button onclick="mv(${i},-1)" ${i?'':'disabled'}>▲</button> <button onclick="mv(${i},1)" ${i<C.list.length-1?'':'disabled'}>▼</button></span></div>`).join(''):'<div class="mut" style="margin-top:10px">No devices yet.</div>';
  const pingsHtml=C.pings.length?'<h3 style="margin:16px 0 4px">Ping monitors</h3>'+C.pings.map((x,i)=>`<label class="ck" style="padding:6px 0;border-bottom:1px solid var(--line)"><input type="checkbox" ${x.on?'checked':''} onchange="C.pings[${i}].on=this.checked"> ${E(x.name)} <span class="mut">${E(x.host)}</span></label>`).join(''):'<div class="mut" style="margin-top:14px">No ping monitors configured. Add targets from Menu → Manage ping monitors.</div>';
- $('#cl').innerHTML=devicesHtml+pingsHtml}
+ const flowHtml='<h3 style="margin:16px 0 4px">Analytics</h3><label class="ck"><input type="checkbox" '+(C.flow?'checked':'')+' onchange="C.flow=this.checked"> Traffic Flow analytics</label>';
+ $('#cl').innerHTML=devicesHtml+pingsHtml+flowHtml}
 function mv(i,d){const j=i+d;[C.list[i],C.list[j]]=[C.list[j],C.list[i]];drawCfg()}
 async function saveCfg(){const on=C.list.filter(x=>x.on).map(x=>x.id);
- await api('/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({order:C.list.map(x=>x.id),slide:on.length===C.list.length?[]:on,slideAll:on.length===C.list.length,pingSlide:C.pings.filter(x=>x.on).map(x=>x.id),interval:+$('#civ').value||15})});
+ await api('/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({order:C.list.map(x=>x.id),slide:on.length===C.list.length?[]:on,slideAll:on.length===C.list.length,pingSlide:C.pings.filter(x=>x.on).map(x=>x.id),flowSlide:C.flow,interval:+$('#civ').value||15})});
  cdlg.close();route()}
-addEventListener('hashchange',route);let ME=null;api('/me').then(m=>{ME=m;document.body.classList.add(m.role);$('#acc').textContent=m.username;route();setInterval(()=>{if(location.hash.startsWith('#/d/')||S.run)route()},2000);setInterval(()=>{if(location.hash==='#/flows')loadFlows()},10000);setInterval(()=>{if(!location.hash.startsWith('#/d/')&&!S.run&&location.hash!=='#/flows')route()},2000)});
+addEventListener('hashchange',route);let ME=null;api('/me').then(m=>{ME=m;document.body.classList.add(m.role);$('#acc').textContent=m.username;route();setInterval(()=>{if(location.hash.startsWith('#/d/')||S.run)route()},2000);setInterval(()=>{if(location.hash==='#/flows')loadFlows();else if(S.run&&S.list[S.i]&&S.list[S.i].type==='flows')loadFlows(true)},10000);setInterval(()=>{if(!location.hash.startsWith('#/d/')&&!S.run&&location.hash!=='#/flows')route()},2000)});
 const dlg=$('#dlg'),f=$('#f');
 const pdlg=$('#pdlg'),pf=$('#pf'),invdlg=$('#invdlg');
 async function loadPingList(){const {targets}=await api('/pings');

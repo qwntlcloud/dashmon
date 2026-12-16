@@ -8,5 +8,6 @@ data/
 *.db
 *.db-shm
 *.db-wal
+*.mmdb
 
 npm-debug.log*

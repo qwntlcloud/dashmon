@@ -4,7 +4,7 @@ Monitor MikroTik routers (API login) and OLTs (SNMP). Dashmon provides a device 
 
 Device details show active interfaces only, with traffic sampled every 2 seconds. MikroTik device logs are read from RouterOS `/log/print`.
 
-Dashmon also accepts MikroTik NetFlow v9 exports over UDP and provides traffic breakdowns by source, source port, protocol, and destination. Source ASNs are shown when included in the exported records. Country/ISP enrichment is not included; without a local GeoIP/ASN database, source addresses are shown instead.
+Dashmon also accepts MikroTik NetFlow v9 exports over UDP and provides stacked traffic by source IP plus separate breakdowns by source IP, ASN, source port, protocol, and destination. A local MaxMind ASN database can enrich source ASNs with provider names; it is optional and is never included in the repository.
 
 ## Install from scratch (Ubuntu Server 22.04 / 24.04)
 
@@ -57,6 +57,8 @@ sudo ufw allow from ROUTER-IP to any port 2055 proto udp
 ```
 The listener address and port can be changed with `NETFLOW_HOST` and `NETFLOW_PORT` in `/opt/dashmon/.env`; restart the service after changing them. NetFlow records use the same SQLite database and `RETENTION_DAYS` setting as the other graph history. The Traffic Flow page reports packet, flow, and decoding status to help verify that exports are arriving.
 
+**Optional ASN provider names** — download the GeoLite2 ASN database from your MaxMind account and place the unzipped `.mmdb` file at `/opt/dashmon/data/GeoLite2-ASN.mmdb`. Keep the database local; `.mmdb` files are excluded from Git. If using a different location, set `ASN_DB_PATH` in `/opt/dashmon/.env`. The database is read locally only; source IPs are not sent to an external enrichment service. If no database is installed, ASNs included by the exporter are still shown, but provider names may be unavailable.
+
 **7. Add devices** — in the dashboard, select **Add device**: MikroTik (IP address, API port 8728, username, password) or OLT (IP address, community, SNMP version). You may optionally provide the OLT's CPU, RAM, and temperature OIDs.
 
 **Ping monitoring** — select **Add ping monitor** to add an ICMP target manually, such as Google DNS `8.8.8.8` or Cloudflare `1.1.1.1`. Status and latency are updated at the polling interval (`POLL_SEC`); targets can be removed from the dashboard. The server must have permission to send ICMP packets. Dynamic, PPPoE, and VPN RouterOS interfaces are not shown.
@@ -65,7 +67,7 @@ The listener address and port can be changed with `NETFLOW_HOST` and `NETFLOW_PO
 
 **9. Enable Telegram alerts** (optional) — see [Telegram alerts](#telegram-alerts) below.
 
-**10. Show the dashboard on a TV/monitor** — sign in with a user account and open `http://SERVER-IP:8888/#/slide` (or select ▶ Slideshow), then ⛶ for fullscreen. Admins can configure the order and duration of each slide under **Display settings**.
+**10. Show the dashboard on a TV/monitor** — sign in with a user account and open `http://SERVER-IP:8888/#/slide` (or select ▶ Slideshow), then ⛶ for fullscreen. Admins can configure the order and duration of each slide under **Display settings**, including Traffic Flow analytics.
 
 ## Telegram alerts
 
@@ -95,6 +97,7 @@ The admin **Alerts** menu sends Telegram notifications when devices or interface
 | `IF_SEC` | 2 | Interface traffic sampling interval (seconds) |
 | `NETFLOW_HOST` | `0.0.0.0` | Local address for the NetFlow v9 UDP listener |
 | `NETFLOW_PORT` | 2055 | NetFlow v9 UDP listener port |
+| `ASN_DB_PATH` | `data/GeoLite2-ASN.mmdb` | Optional local MaxMind ASN database path |
 
 For older installations using `PORT=3000`, change it to `PORT=8888` and restart the service.
 

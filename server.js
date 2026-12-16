@@ -2,11 +2,24 @@ const Database=require('better-sqlite3'),express=require('express'),fs=require('
 const crypto=require('crypto'),{execFile}=require('child_process'),{hashPw,checkPw}=require('./auth');
 const {RouterOSAPI}=require('node-routeros');
 const {createDecoder}=require('./netflow');
+const {summarizeSourceAsns}=require('./flow-analytics');
 const IF_SEC=+process.env.IF_SEC||2,RET=(+process.env.RETENTION_DAYS||14)*86400,PORT=process.env.PORT||8888,EVERY=(+process.env.POLL_SEC||15)*1000,KEEP=240,F='data/devices.json';
 const FLOW_PORT=Number(process.env.NETFLOW_PORT||2055),FLOW_HOST=process.env.NETFLOW_HOST||'0.0.0.0';
+const ASN_DB_PATH=process.env.ASN_DB_PATH||'data/GeoLite2-ASN.mmdb';
 fs.mkdirSync('data',{recursive:true});
 let devices=fs.existsSync(F)?JSON.parse(fs.readFileSync(F)):[];
 const state={},busy={},routerSessions=new Map(),log=[];
+let asnDb=null,asnDbError=null,asnDbReady=Promise.resolve();
+if(fs.existsSync(ASN_DB_PATH)){
+  asnDbReady=require('maxmind').open(ASN_DB_PATH).then(db=>{
+    asnDb=db;console.log('ASN database loaded');
+  }).catch(e=>{
+    asnDbError=String(e.message||e);console.error('Unable to load ASN database:',asnDbError);
+  });
+}else if(process.env.ASN_DB_PATH){
+  asnDbError=`Configured ASN database not found: ${ASN_DB_PATH}`;
+  console.error(asnDbError);
+}
 const SF='data/settings.json';
 let settings={order:[],slide:[],pingSlide:[],interval:15,...(fs.existsSync(SF)?JSON.parse(fs.readFileSync(SF)):{})};
 if(typeof settings.slideAll!=='boolean')settings.slideAll=!settings.slide.length;
@@ -233,7 +246,8 @@ app.delete('/api/pings/:id',adm,(q,r)=>{
   r.sendStatus(204);
 });
 app.get('/api/devices',(q,r)=>r.json({devices:sorted().filter(d=>canSee(q.user,d.id)).map(brief),log:log.filter(x=>canSee(q.user,x.id))}));
-app.get('/api/flows',(q,r)=>{
+app.get('/api/flows',async(q,r)=>{
+  await asnDbReady;
   const range=Math.min(7*86400,Math.max(600,+q.query.range||3600)),now=Math.floor(Date.now()/1000),start=now-range;
   const filters=[],params=[start];
   const src=String(q.query.src||'').trim().slice(0,64),dst=String(q.query.dst||'').trim().slice(0,64);
@@ -247,8 +261,10 @@ app.get('/api/flows',(q,r)=>{
   const where='t>=?'+(filters.length?' AND '+filters.join(' AND '):'');
   const total=db.prepare(`SELECT COALESCE(SUM(bytes),0) bytes,COALESCE(SUM(packets),0) packets,COUNT(*) flows,COUNT(DISTINCT exporter) exporters FROM flow_records WHERE ${where}`).get(...params);
   const bucketSize=Math.max(10,Math.ceil(range/120)),from=Math.floor(start/bucketSize)*bucketSize,bucketCount=Math.min(800,Math.ceil((now-from)/bucketSize)+1);
-  const sourceExpr="CASE WHEN src_as IS NOT NULL AND src_as>0 THEN 'AS '||src_as ELSE src END";
+  const sourceExpr='src';
   const topSources=db.prepare(`SELECT ${sourceExpr} source,SUM(bytes) bytes,SUM(packets) packets,COUNT(*) flows FROM flow_records WHERE ${where} GROUP BY source ORDER BY bytes DESC LIMIT 20`).all(...params);
+  const asnSourceRows=db.prepare(`SELECT src,src_as,SUM(bytes) bytes,COUNT(*) flows FROM flow_records WHERE ${where} GROUP BY src,src_as ORDER BY bytes DESC`).all(...params);
+  const topAsns=summarizeSourceAsns(asnSourceRows,asnDb).slice(0,8);
   const topKeys=topSources.slice(0,5).map(x=>x.source);
   const chartRows=topKeys.length?db.prepare(`SELECT CAST((t-?)/? AS INTEGER) bucket,CASE WHEN ${sourceExpr} IN (${topKeys.map(()=>'?').join(',')}) THEN ${sourceExpr} ELSE 'Other' END source,SUM(bytes) bytes FROM flow_records WHERE ${where} GROUP BY bucket,source`).all(from,bucketSize,...topKeys,...params):[];
   const sourceRows=topSources.length?db.prepare(`SELECT CAST((t-?)/? AS INTEGER) bucket,${sourceExpr} source,SUM(bytes) bytes FROM flow_records WHERE ${where} AND ${sourceExpr} IN (${topSources.map(()=>'?').join(',')}) GROUP BY bucket,source`).all(from,bucketSize,...params,...topSources.map(x=>x.source)):[];
@@ -279,7 +295,7 @@ app.get('/api/flows',(q,r)=>{
     range,from:from*1000,to:now*1000,listener:{host:FLOW_HOST,port:FLOW_PORT,packets:flowStats.packets,records:flowStats.records,errors:flowStats.errors,lastError:flowStats.lastError,lastPacket:flowStats.lastPacket,exporters:flowStats.exporters.size,error:flowStats.error},
     totals:{bytes:Number(total.bytes)||0,packets:Number(total.packets)||0,flows:Number(total.flows)||0,exporters:Number(total.exporters)||0,rateBps:(Number(total.bytes)||0)*8/range},
     chart:{step:bucketSize*1000,from:from*1000,series:[...seriesMap.values()]},
-    sources,topSources,ports,protocols,destinations
+    sources,topSources,topAsns,asnDatabase:{enabled:!!asnDb,error:!!asnDbError},ports,protocols,destinations
   });
 });
 app.get('/api/devices/:id',(q,r)=>{
@@ -308,7 +324,8 @@ app.put('/api/settings',adm,(q,r)=>{const b=q.body||{},ids=Array.isArray(b.order
   const pingSlide=Array.isArray(b.pingSlide)?b.pingSlide.map(String):(settings.pingSlide||[]);
   settings={order:ids,slide:(Array.isArray(b.slide)?b.slide.map(String):[]).filter(x=>ids.includes(x)),
     slideAll:typeof b.slideAll==='boolean'?b.slideAll:(Array.isArray(b.slide)?!b.slide.length:settings.slideAll),
-    pingSlide:[...new Set(pingSlide)].filter(id=>pingTargets.some(t=>t.id===id)),interval:Math.min(300,Math.max(5,+b.interval||15))};
+    pingSlide:[...new Set(pingSlide)].filter(id=>pingTargets.some(t=>t.id===id)),flowSlide:b.flowSlide===true,
+    interval:Math.min(300,Math.max(5,+b.interval||15))};
   saveS();r.json(settings)});;
 
 app.post('/api/login',(q,r)=>{
